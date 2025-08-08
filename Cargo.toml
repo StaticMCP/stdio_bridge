@@ -1,0 +1,25 @@
+[package]
+name = "staticmcp_stdio_bridge"
+description = "A lightweight stdio bridge server that serves StaticMCP files."
+version = "0.0.1"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/StaticMCP/stdio_bridge"
+
+[[bin]]
+name = "staticmcp_stdio_bridge"
+path = "src/main.rs"
+
+[lib]
+name = "staticmcp_stdio_bridge_lib"
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.0", features = ["full"] }
+reqwest = { version = "0.11", features = ["json"] }
+base64 = "0.21"
+
+[dev-dependencies]
+tempfile = "3.8"
