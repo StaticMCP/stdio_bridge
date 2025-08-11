@@ -8,11 +8,15 @@ repository = "https://github.com/StaticMCP/stdio_bridge"
 
 [[bin]]
 name = "staticmcp_stdio_bridge"
-path = "src/main.rs"
+path = "src/rust/main.rs"
+
+[[test]]
+name = "tests"
+path = "tests/rust/test.rs"
 
 [lib]
 name = "staticmcp_stdio_bridge_lib"
-path = "src/lib.rs"
+path = "src/rust/lib.rs"
 
 [dependencies]
 serde = { version = "1.0", features = ["derive"] }

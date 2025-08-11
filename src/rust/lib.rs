@@ -141,19 +141,16 @@ impl StaticMCPBridge {
     }
 
     pub fn uri_to_path(&self, uri: &str) -> String {
-        if uri.starts_with("file://") {
-            format!("resources/{}.json", uri.strip_prefix("file://").unwrap())
-        } else if uri.contains("://") {
-            let parts: Vec<&str> = uri.split("://").collect();
-            if parts.len() == 2 {
-                format!("resources/{}.json", parts[1])
+        if let Some((_, rest)) = uri.split_once("://") {
+            if rest.contains('/') {
+                format!("resources/{}.json", rest)
             } else {
-                format!("{uri}.json")
+                format!("resources/{}.json", rest)
             }
         } else if uri.ends_with(".json") {
             uri.to_string()
         } else {
-            format!("{uri}.json")
+            format!("resources/{}.json", uri)
         }
     }
 

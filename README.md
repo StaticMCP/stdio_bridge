@@ -7,113 +7,85 @@ A lightweight stdio bridge server that serves StaticMCP files.
 The StaticMCP Bridge acts as a translation layer between the MCP protocol and your static JSON files:
 
 1. **Manifest**: A `mcp.json` file describes available resources and tools
-2. **Resources**: Static JSON files in `resources/` directory 
-3. **Tools**: Pre-computed tool responses in `tools/` directory structure
+2. **Resources**: Static JSON files in the `resources/` directory
+3. **Tools**: Pre-computed tool responses in the `tools/` directory structure
 4. **Bridge**: This server dynamically routes MCP requests to the appropriate JSON files
 
-_More about StaticMCP on https://staticmcp.com._
+Learn more about StaticMCP at [https://staticmcp.com](https://staticmcp.com).
 
 ## Installation
 
+### Rust Version
+
 ```bash
-cargo install static_mcp_bridge
+cargo install staticmcp_stdio_bridge
 ```
 
-Or build from source:
+### Node.js Version
 
 ```bash
-git clone https://github.com/StaticMCP/StaticMCP
-cd StaticMCP/bridge
+npm install -g staticmcp-bridge
+```
+
+## Build from source
+
+```bash
+git clone https://github.com/StaticMCP/stdio_bridge
+cd stdio_bridge
+
+# rust version
 cargo build --release
+
+# node.js version
+npm run build
 ```
 
 ## Quick Start
 
-### 1. Create a StaticMCP Directory Structure
-
+### 1. Generate StaticMCP Content
+Use a generator like [docusaurus-staticmcp](https://github.com/staticmcp/docusaurus-staticmcp) to convert your documentation into StaticMCP format:
+```bash
+npx docusaurus-staticmcp ./my-docusaurus-site --output ./my-staticmcp
 ```
-my-static-mcp/
+
+### 2. Directory Structure
+```
+my-staticmcp/
   ├── mcp.json                       # Manifest file
   ├── resources/
-  │     ├── README.md.json           # Resource responses
-  │     └── config.json.json
+  │     ├── docs/getting-started.json
+  │     └── blog/2024-01-15-welcome.json
   └── tools/
-        ├── search/
-        │     ├── rust.json          # Tool response for search("rust")
-        │     └── javascript.json    # Tool response for search("javascript")
-        └── analyze/
-              └── file.json          # Tool response for analyze("file")
+        └── list_docs/
+              ├── docs.json
+              ├── blog.json
+              └── all.json
 ```
 
-### 2. Create the Manifest (`mcp.json`)
+### 3. Run the Bridge
 
-```json
-{
-  "serverInfo": {
-    "name": "My StaticMCP Server",
-    "version": "1.0.0"
-  },
-  "capabilities": {
-    "resources": [
-      {
-        "uri": "file://README.md",
-        "name": "Project README",
-        "description": "Main project documentation"
-      }
-    ],
-    "tools": [
-      {
-        "name": "search",
-        "description": "Search for information",
-        "inputSchema": {
-          "type": "object",
-          "properties": {
-            "query": { "type": "string" }
-          }
-        }
-      }
-    ]
-  }
-}
-```
-
-### 3. Create Resource Files
-
-`resources/README.md.json`:
-```json
-{
-  "contents": [
-    {
-      "uri": "file://README.md",
-      "mimeType": "text/markdown",
-      "text": "# My Project\n\nThis is a sample README..."
-    }
-  ]
-}
-```
-
-### 4. Create Tool Response Files
-
-`tools/search/rust.json`:
-```json
-{
-  "content": [
-    {
-      "type": "text",
-      "text": "Here are search results for 'rust':\n\n1. Rust Programming Language\n2. Systems programming\n3. Memory safety"
-    }
-  ]
-}
-```
-
-### 5. Run the Bridge
+#### Rust Version
 
 ```bash
-# Local directory
-static-mcp-bridge ./my-static-mcp
+staticmcp_stdio_bridge ./my-staticmcp
+```
 
-# Remote URL (hosted static files)
-static-mcp-bridge https://mysite.com/my-mcp
+Or serve from a remote URL:
+
+```bash
+staticmcp_stdio_bridge https://mysite.com/my-staticmcp
+```
+
+#### Node.js Version
+
+```bash
+npx staticmcp-bridge ./my-staticmcp
+```
+
+Or serve from a remote URL:
+
+```bash
+npx staticmcp-bridge https://mysite.com/my-staticmcp
 ```
 
 ## Usage with MCP Inspector
@@ -121,7 +93,8 @@ static-mcp-bridge https://mysite.com/my-mcp
 Test your StaticMCP server using the official MCP Inspector:
 
 ```bash
-npx @modelcontextprotocol/inspector static-mcp-bridge https://yourdomain.com/your-mcp
+npx @modelcontextprotocol/inspector staticmcp_stdio_bridge https://yourdomain.com/your-staticmcp
+npx @modelcontextprotocol/inspector npx staticmcp-bridge https://yourdomain.com/your-staticmcp
 ```
 
 ## File Path Conventions
@@ -129,16 +102,15 @@ npx @modelcontextprotocol/inspector static-mcp-bridge https://yourdomain.com/you
 The bridge automatically maps MCP requests to file paths:
 
 ### Resources
-- `file://path/to/file` → `resources/path/to/file.json`
-- `custom://resource` → `resources/resource.json`
+- `docs://getting-started` → `resources/getting-started.json`
+- `blog://2024-01-15-welcome` → `resources/2024-01-15-welcome.json`
+- `docs://docs/getting-started` → `resources/docs/getting-started.json`
+- `blog://blog/2024-01-15-welcome` → `resources/blog/2024-01-15-welcome.json`
 
 ### Tools
-- Single argument: `tools/{tool_name}/{arg_value}.json`
-- Two arguments: `tools/{tool_name}/{arg1}/{arg2}.json` (sorted)
-
-Examples:
-- `search("rust")` → `tools/search/rust.json`
-- `analyze(file="test.txt", format="json")` → `tools/analyze/json/test.txt.json`
+- `list_docs(type="docs")` → `tools/list_docs/docs.json`
+- `list_docs(type="blog")` → `tools/list_docs/blog.json`
+- `list_docs(type="all")` → `tools/list_docs/all.json`
 
 ## Response Format
 
@@ -147,9 +119,9 @@ Examples:
 {
   "contents": [
     {
-      "uri": "file://example.txt",
-      "mimeType": "text/plain",
-      "text": "File content here"
+      "uri": "docs://getting-started",
+      "mimeType": "text/markdown",
+      "text": "# Getting Started\n..."
     }
   ]
 }
@@ -168,70 +140,17 @@ Examples:
 ```
 
 ## Deployment Options
-
-### Static Web Hosting
-Deploy your StaticMCP files to any static hosting service:
-
-- **Vercel**: `vercel --prod`
-- **Netlify**: Drag & drop or Git integration
-- **GitHub Pages**: Push to `gh-pages` branch
-- **AWS S3**: Upload files to S3 bucket with public access
-- **CDN**: Use CloudFlare, AWS CloudFront, etc.
-
-### Example with Vercel
-```bash
-cd my-static-mcp
-echo '{"builds": [{"src": "**", "use": "@vercel/static"}]}' > vercel.json
-vercel --prod
-```
-
-Then use: `static-mcp-bridge https://my-mcp.vercel.app`
+You can deploy your StaticMCP files to any static hosting service:
+- **Vercel**
+- **Netlify**
+- **GitHub Pages**
+- **AWS S3**
+- **CloudFlare CDN**
 
 ## Building StaticMCP Content
-
-You can generate your StaticMCP files using any method:
-
-### Python Script
-```python
-import json
-import os
-
-# Generate tool responses
-for query in ['rust', 'javascript', 'python']:
-    result = {"content": [{"type": "text", "text": f"Results for {query}..."}]}
-    os.makedirs(f'tools/search', exist_ok=True)
-    with open(f'tools/search/{query}.json', 'w') as f:
-        json.dump(result, f)
-```
-
-### Build Process
-```bash
-#!/bin/bash
-# generate-mcp.sh
-
-echo "Generating StaticMCP content..."
-python scripts/generate_resources.py
-python scripts/generate_tools.py
-echo "StaticMCP content ready!"
-```
+Use [docusaurus-staticmcp](https://github.com/staticmcp/docusaurus-staticmcp) or your own scripts to generate the required files.
 
 ## Advanced Features
-
-### Error Handling
-If a requested file doesn't exist, the bridge returns an appropriate MCP error response.
-
-### CORS Support
-When serving over HTTP, the bridge handles CORS headers automatically.
-
-### Caching
-All responses are highly cacheable since content is static. Consider setting long cache headers when serving files.
-
-## Examples
-
-Check out these example StaticMCP implementations:
-
-- [Resume MCP](https://github.com/example/resume-mcp) - Personal resume and portfolio
-
----
-
-**StaticMCP Bridge** - Turn any static file hosting into a powerful MCP server! 🚀
+- **Error Handling**: Returns MCP error responses for missing files
+- **CORS Support**: Handles CORS headers when serving over HTTP
+- **Caching**: All responses are highly cacheable
