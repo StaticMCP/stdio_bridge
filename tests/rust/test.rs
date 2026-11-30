@@ -553,24 +553,36 @@ mod tests {
     #[test]
     fn test_uri_to_path_docs_scheme_no_subpath() {
         let bridge = StaticMCPBridge::new("/test".to_string());
-        assert_eq!(bridge.uri_to_path("docs://getting-started"), "resources/getting-started.json");
+        assert_eq!(
+            bridge.uri_to_path("docs://getting-started"),
+            "resources/getting-started.json"
+        );
     }
 
     #[test]
     fn test_uri_to_path_docs_scheme_with_subpath() {
         let bridge = StaticMCPBridge::new("/test".to_string());
-        assert_eq!(bridge.uri_to_path("docs://docs/getting-started"), "resources/docs/getting-started.json");
+        assert_eq!(
+            bridge.uri_to_path("docs://docs/getting-started"),
+            "resources/docs/getting-started.json"
+        );
     }
 
     #[test]
     fn test_uri_to_path_blog_scheme_no_subpath() {
         let bridge = StaticMCPBridge::new("/test".to_string());
-        assert_eq!(bridge.uri_to_path("blog://2024-01-15-welcome"), "resources/2024-01-15-welcome.json");
+        assert_eq!(
+            bridge.uri_to_path("blog://2024-01-15-welcome"),
+            "resources/2024-01-15-welcome.json"
+        );
     }
 
     #[test]
     fn test_uri_to_path_blog_scheme_with_subpath() {
         let bridge = StaticMCPBridge::new("/test".to_string());
-        assert_eq!(bridge.uri_to_path("blog://blog/2024-01-15-welcome"), "resources/blog/2024-01-15-welcome.json");
+        assert_eq!(
+            bridge.uri_to_path("blog://blog/2024-01-15-welcome"),
+            "resources/blog/2024-01-15-welcome.json"
+        );
     }
 }
